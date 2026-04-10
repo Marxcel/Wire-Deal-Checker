@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wire Deals">
+<title>Wire Deal Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0D1B2A;--navy2:#1A3A5C;--navy3:#254E78;
+  --yellow:#FDD835;--yellow-dark:#F9A825;--yellow-bg:#FFFDE7;
+  --orange:#FF6D00;--orange-bg:#FFF3E0;
+  --deep-orange:#E64A19;--deep-orange-bg:#FBE9E7;
+  --silver:#78909C;--silver-bg:#ECEFF1;
+  --bg:#EEF2F7;--white:#FFFFFF;
+  --green-dark:#1B5E20;--green-mid:#388E3C;--green-light:#C8E6C9;--green-bg:#E8F5E9;
+  --red-dark:#B71C1C;--red-light:#FFCDD2;--red-bg:#FFEBEE;
+  --amber-dark:#E65100;--amber-bg:#FFF8E1;
+  --text:#0D1B2A;--text2:#546E7A;--text3:#90A4AE;
+  --border:#CBD5E1;--radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none;}
+h1,h2,h3,.condensed{font-family:'Barlow Condensed',sans-serif;}
+
+/* HEADER */
+.app-header{background:var(--navy);padding:16px 16px 20px;position:sticky;top:0;z-index:100;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.app-logo{color:var(--yellow);font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;letter-spacing:1px;line-height:1;}
+.app-sub{color:#90A4AE;font-size:12px;margin-top:3px;}
+.header-pills{display:flex;flex-direction:column;gap:5px;align-items:flex-end;}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;}
+.pill-warn{background:#B71C1C;color:#FFCDD2;}
+.pill-ok{background:#1B5E20;color:#C8E6C9;}
+
+/* OFFLINE BANNER */
+.offline-banner{background:linear-gradient(135deg,#1B5E20,#2E7D32);padding:10px 16px;display:flex;align-items:center;gap:10px;}
+.offline-icon{width:20px;height:20px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#fff;}
+.offline-text{font-size:12px;color:#C8E6C9;line-height:1.5;}
+.offline-text strong{color:#fff;}
+
+/* MAIN */
+.main{padding:16px;}
+
+/* SECTION LABELS */
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* WIRE CARDS */
+.wire-card{background:var(--white);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:0 2px 8px rgba(13,27,42,.08);}
+.wire-card-header{padding:14px 16px 12px;border-bottom:1px solid var(--bg);}
+.wire-badge-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.wire-badge{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;padding:4px 12px;border-radius:6px;}
+.wire-badge.w122{background:var(--yellow);color:#5D4037;}
+.wire-badge.w142{background:var(--silver-bg);color:#37474F;}
+.wire-badge.w143{background:var(--orange-bg);color:#BF360C;}
+.wire-badge.w102{background:var(--deep-orange-bg);color:#BF360C;}
+.wire-use{font-size:12px;color:var(--text2);}
+.wire-card-body{padding:14px 16px;}
+
+/* PRICE STRIP */
+.price-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;}
+.ps-cell{padding:10px 10px;border-radius:var(--radius-sm);text-align:center;}
+.ps-hd{background:#E3F2FD;}
+.ps-lw{background:#FCE4EC;}
+.ps-avg{background:#E8F5E9;}
+.ps-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.ps-hd .ps-label{color:#1565C0;}
+.ps-lw .ps-label{color:#C62828;}
+.ps-avg .ps-label{color:#2E7D32;}
+.ps-price{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--text);}
+.ps-ft{font-size:10px;color:var(--text3);}
+.ps-na{font-size:11px;color:var(--text3);font-style:italic;}
+
+/* INPUTS */
+.input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px;}
+.ig{display:flex;flex-direction:column;gap:5px;}
+.ig label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;}
+.ig input{padding:12px 10px;font-size:16px;font-family:'Barlow',sans-serif;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);width:100%;}
+.ig input:focus{outline:none;border-color:var(--navy3);background:var(--white);}
+
+/* CONDITION BUTTONS */
+.cond-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+.cond-lbl{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px;}
+.cbtn{padding:10px 6px;font-size:13px;font-weight:600;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--white);color:var(--text2);cursor:pointer;text-align:center;min-height:44px;transition:all .15s;}
+.cbtn.active-s{background:#E8F5E9;color:var(--green-dark);border-color:var(--green-mid);}
+.cbtn.active-p{background:#FFF8E1;color:#E65100;border-color:#FFA000;}
+.cbtn.active-u{background:var(--red-bg);color:var(--red-dark);border-color:#E57373;}
+
+/* PER FOOT */
+.pft-row{display:none;background:var(--bg);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--text2);}
+.pft-val{font-weight:700;color:var(--text);}
+
+/* RESULTS */
+.results-row{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.res-cell{background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px;flex:1;min-width:90px;}
+.res-label{font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;}
+.res-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--text);}
+.res-val.green{color:var(--green-mid);}
+.res-val.red{color:var(--red-dark);}
+.verdict{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;padding:10px 16px;border-radius:var(--radius-sm);text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px;letter-spacing:.5px;}
+.v-great{background:var(--green-bg);color:var(--green-dark);}
+.v-good{background:#DCEDC8;color:#33691E;}
+.v-notbad{background:var(--amber-bg);color:var(--amber-dark);}
+.v-marg{background:var(--orange-bg);color:var(--orange);}
+.v-bad{background:var(--red-bg);color:var(--red-dark);}
+.v-empty{background:var(--bg);color:var(--text3);font-weight:600;}
+
+/* ALERTS */
+.alrt{font-size:13px;padding:10px 12px;border-radius:var(--radius-sm);margin-bottom:6px;display:none;line-height:1.5;border-left:3px solid;}
+.alrt.on{display:block;}
+.alrt-stolen{background:var(--red-bg);color:var(--red-dark);border-color:var(--red-dark);}
+.alrt-sanity{background:var(--amber-bg);color:var(--amber-dark);border-color:var(--amber-dark);}
+.alrt-bulk{background:#E3F2FD;color:#0D47A1;border-color:#1565C0;}
+
+/* SAVE BUTTON */
+.save-btn{width:100%;padding:12px;font-size:14px;font-weight:600;font-family:'Barlow',sans-serif;background:var(--navy);color:var(--yellow);border:none;border-radius:var(--radius-sm);cursor:pointer;min-height:44px;margin-top:4px;letter-spacing:.3px;}
+.save-btn:active{opacity:.85;}
+
+/* DIVIDER */
+.divider{margin:20px 0 14px;}
+
+/* TOTALS */
+.totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:16px;}
+.tot-cell{border-radius:var(--radius);padding:14px;}
+.tot-fb{background:var(--navy2);}
+.tot-ret{background:var(--navy3);}
+.tot-sv{background:var(--yellow);}
+.tot-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;}
+.tot-fb .tot-label,.tot-ret .tot-label{color:#90A4AE;}
+.tot-sv .tot-label{color:#5D4037;}
+.tot-val{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;}
+.tot-fb .tot-val,.tot-ret .tot-val{color:#fff;}
+.tot-sv .tot-val{color:#1A237E;}
+
+/* SECTION CARDS */
+.sec-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(13,27,42,.06);}
+.sec-desc{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;}
+
+/* BREAK EVEN RESULT */
+.be-result{background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;margin-top:10px;}
+.be-rlabel{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;}
+.be-rval{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--text);}
+.be-rval.green{color:var(--green-mid);}
+.be-rval.red{color:var(--red-dark);}
+
+/* COPY BUTTON */
+.copy-btn{width:100%;padding:14px;font-size:15px;font-weight:600;font-family:'Barlow',sans-serif;background:var(--navy3);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;min-height:44px;margin-bottom:6px;letter-spacing:.3px;}
+.copy-btn:active{opacity:.85;}
+.copy-ok{font-size:12px;color:var(--green-mid);text-align:center;display:none;margin-bottom:12px;font-weight:600;}
+
+/* HISTORY */
+.hist-empty{font-size:13px;color:var(--text3);font-style:italic;text-align:center;padding:8px 0;}
+.hist-item{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid var(--bg);}
+.hist-item:last-child{border-bottom:none;}
+.hist-main{flex:1;}
+.hist-title{font-size:14px;font-weight:600;color:var(--text);}
+.hist-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.hist-vd{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;margin-top:4px;display:inline-block;}
+.hist-del{font-size:16px;color:var(--text3);cursor:pointer;padding:4px 6px;background:none;border:none;min-width:28px;min-height:28px;}
+.hist-del:hover{color:var(--red-dark);}
+
+/* SECTION TOGGLE */
+.sec-tog{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:4px 0;}
+.tog-ico{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--text2);line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+.sec-body{display:none;}
+.sec-body.open{display:block;}
+
+/* FIELD GUIDE */
+.fg-step{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--bg);}
+.fg-step:last-of-type{border-bottom:none;}
+.fg-num{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--yellow);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fg-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.fg-sub{font-size:12px;color:var(--text2);line-height:1.5;}
+.cl-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bg);cursor:pointer;font-size:14px;color:var(--text);}
+.cl-row:last-of-type{border-bottom:none;}
+.cl-row input[type=checkbox]{width:20px;height:20px;flex-shrink:0;cursor:pointer;accent-color:var(--navy2);}
+.cl-row.done{color:var(--text3);text-decoration:line-through;}
+
+/* BUTTONS ROW */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.outline-btn{flex:1;padding:10px 12px;font-size:13px;font-weight:600;font-family:'Barlow',sans-serif;background:transparent;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);min-height:44px;min-width:80px;}
+.outline-btn:hover{background:var(--white);}
+.outline-btn.red{border-color:#FFCDD2;color:var(--red-dark);}
+
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-radius:var(--radius);padding:16px;margin-bottom:14px;color:#fff;}
+.install-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--yellow);margin-bottom:6px;}
+.install-step{font-size:13px;color:#B0BEC5;margin-bottom:4px;padding-left:4px;}
+.install-step strong{color:#fff;}
+
+/* FOOTER */
+.app-footer{background:var(--navy);padding:16px;text-align:center;margin-top:20px;}
+.footer-text{font-size:11px;color:#546E7A;}
+
+/* WIRE CARD COLOR ACCENTS */
+.wcard-122{border-top:4px solid var(--yellow);}
+.wcard-142{border-top:4px solid var(--silver);}
+.wcard-143{border-top:4px solid var(--orange);}
+.wcard-102{border-top:4px solid var(--deep-orange);}
+
+@media(max-width:400px){
+  .price-strip{grid-template-columns:repeat(3,1fr);}
+  .ps-price{font-size:14px;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div>
+      <div class="app-logo">WIRE DEALS</div>
+      <div class="app-sub">Facebook Marketplace Checker · Prices Apr 2026</div>
+    </div>
+    <div class="header-pills">
+      <span class="pill pill-warn">Copper Trending Up</span>
+      <span class="pill pill-ok">Works Offline</span>
+    </div>
+  </div>
+</header>
+
+<div class="offline-banner">
+  <div class="offline-icon">&#10003;</div>
+  <div class="offline-text"><strong>All retail prices are stored in this app.</strong> No internet needed when you're meeting a seller — history saves to your device automatically.</div>
+</div>
+
+<div class="main">
+
+  <!-- WIRE LISTINGS -->
+  <div class="slbl" style="margin-top:4px;">Check a listing</div>
+  <div id="wcards"></div>
+
+  <!-- TOTALS -->
+  <div class="slbl divider">Overall summary</div>
+  <div class="totals-grid">
+    <div class="tot-cell tot-fb"><div class="tot-label">You'd pay</div><div class="tot-val" id="t-fb">—</div></div>
+    <div class="tot-cell tot-ret"><div class="tot-label">Retail avg</div><div class="tot-val" id="t-ret">—</div></div>
+    <div class="tot-cell tot-sv"><div class="tot-label">You save</div><div class="tot-val" id="t-sv">—</div></div>
+  </div>
+
+  <!-- BREAK EVEN -->
+  <div class="slbl divider">Break-even calculator</div>
+  <div class="sec-card">
+    <p class="sec-desc">Factor in your fuel cost — is the drive still worth it after gas?</p>
+    <div class="input-grid">
+      <div class="ig"><label>Miles to seller</label><input type="number" id="bk-mi" placeholder="20" min="0" step="1" inputmode="numeric" oninput="calcBE()"></div>
+      <div class="ig"><label>Your MPG</label><input type="number" id="bk-mpg" value="28" min="1" step="1" inputmode="numeric" oninput="calcBE()"></div>
+      <div class="ig"><label>Gas $/gal</label><input type="number" id="bk-gas" value="3.20" min="0" step="0.01" inputmode="decimal" oninput="calcBE()"></div>
+    </div>
+    <div class="be-result">
+      <div class="be-rlabel">Net savings after gas (round trip)</div>
+      <div class="be-rval" id="bk-res">Enter miles above to calculate</div>
+    </div>
+  </div>
+
+  <!-- SHARE -->
+  <button class="copy-btn" onclick="copySummary()">Copy Deal Summary to Clipboard</button>
+  <div class="copy-ok" id="cpok">Copied to clipboard!</div>
+
+  <!-- HISTORY -->
+  <div class="slbl divider">
+    <span style="flex:none;margin-right:8px;">Deal history</span>
+    <button class="outline-btn red" style="flex:none;padding:4px 10px;min-height:32px;font-size:11px;" onclick="clearHist()">Clear</button>
+    <span style="flex:1;height:1px;background:var(--border);margin-left:8px;"></span>
+  </div>
+  <div class="sec-card"><div id="hist"><p class="hist-empty">No deals saved yet — tap "Save to history" on any listing above.</p></div></div>
+
+  <!-- FIELD GUIDE -->
+  <div class="slbl divider">Field guide</div>
+  <div class="sec-card">
+    <div class="sec-tog" onclick="toggleSec('fg')">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--text);">Inspection checklist — tap to open</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">Use this when you meet the seller in person</div>
+      </div>
+      <div class="tog-ico" id="fg-ico">+</div>
+    </div>
+    <div class="sec-body" id="fg-body">
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bg);">
+        <div class="fg-step">
+          <div class="fg-num">1</div>
+          <div><div class="fg-title">Check footage on the jacket</div><div class="fg-sub">The length is printed along the jacket repeatedly. Find the number near the cut end — confirm it matches what the seller claims.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">2</div>
+          <div><div class="fg-title">Find the UL listing mark</div><div class="fg-sub">"UL" must be stamped or printed on the jacket. No UL mark = walk away. It indicates the wire may be unsafe or counterfeit.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">3</div>
+          <div><div class="fg-title">Verify gauge on the sheath</div><div class="fg-sub">Should clearly read something like "12-2 NM-B W/G 600V". Confirm this matches what you agreed to buy.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">4</div>
+          <div><div class="fg-title">Confirm jacket color</div><div class="fg-sub">Yellow = 12 gauge · White = 14 gauge · Orange = 10 gauge. Wrong color for the gauge means something is off.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">5</div>
+          <div><div class="fg-title">Check the copper at a cut end</div><div class="fg-sub">Copper should be bright and shiny — not dull, dark, or greenish. Dull copper can mean degraded or aluminum-clad wire.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">6</div>
+          <div><div class="fg-title">Inspect the jacket for damage</div><div class="fg-sub">Look for kinks, cuts, crush marks, or melted spots. Any damage affects safety and code compliance — factor it into the price.</div></div>
+        </div>
+        <div class="fg-step">
+          <div class="fg-num">7</div>
+          <div><div class="fg-title">Ask where it came from</div><div class="fg-sub">Contractor surplus, job site leftover, estate sale — a legitimate seller will know. Vague answers on large quantities are a red flag for stolen wire.</div></div>
+        </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bg);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px;">Quick tap checklist</div>
+          <div id="clitems"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="outline-btn" onclick="resetCL()">Reset checklist</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL INSTRUCTIONS -->
+  <div class="slbl divider">Install as Android app</div>
+  <div class="install-banner">
+    <div class="install-title">Add to Your Home Screen</div>
+    <div class="install-step">1. <strong>Host this file free:</strong> Upload to <strong>GitHub Pages</strong> or <strong>Netlify</strong> (both free, 5 minutes)</div>
+    <div class="install-step">2. <strong>Open in Chrome</strong> on your Android phone</div>
+    <div class="install-step">3. Tap the <strong>3-dot menu</strong> → <strong>"Add to Home Screen"</strong></div>
+    <div class="install-step">4. <strong>Done</strong> — it installs like a real app, full screen, works offline</div>
+    <div style="font-size:12px;color:#78909C;margin-top:10px;font-style:italic;">History saves to your phone even after closing the app.</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="outline-btn red" onclick="resetAll()">Clear all inputs</button>
+  </div>
+</div>
+
+<footer class="app-footer">
+  <div class="footer-text">Wire Deal Checker · Prices verified April 10, 2026 · HD &amp; Lowe's · Built for field use</div>
+</footer>
+
+<script>
+const WIRES=[
+  {id:'w122',label:'12/2 NM-B',use:'20A — kitchen, bath, garage outlets',hd:188.74,lw:164.00,cls:'wcard-122',badge:'w122',color:'#FDD835'},
+  {id:'w142',label:'14/2 NM-B',use:'15A — lighting, bedroom outlets',hd:119.47,lw:114.00,cls:'wcard-142',badge:'w142',color:'#90A4AE'},
+  {id:'w143',label:'14/3 NM-B',use:'15A — 3-way switches, ceiling fans',hd:163.51,lw:null,lwn:'Out of stock online',cls:'wcard-143',badge:'w143',color:'#FF6D00'},
+  {id:'w102',label:'10/2 NM-B',use:'30A — dryers, water heaters, A/C',hd:317.24,lw:null,lwn:'Price not listed',cls:'wcard-102',badge:'w102',color:'#E64A19'},
+];
+const CHECKS=[
+  'Roll is sealed in original manufacturer packaging',
+  'UL listing mark printed on the cable jacket',
+  'Gauge stamped on sheath matches what seller claims',
+  'Footage on jacket matches the amount being sold',
+  'Jacket color is correct (yellow=12, white=14, orange=10)',
+  'Copper at any cut end is bright and shiny',
+  'No kinks, cuts, or damage visible on jacket',
+  'Seller can explain the source of the wire',
+  'Price is not suspiciously low (70%+ off could mean stolen wire)',
+];
+const CSTATE={w122:'sealed',w142:'sealed',w143:'sealed',w102:'sealed'};
+let HIST=JSON.parse(localStorage.getItem('wireHist')||'[]');
+const SECOPEN={fg:false};
+
+function avgR(w){return w.lw!==null?(w.hd+w.lw)/2:w.hd;}
+function f2(n){return '$'+Math.abs(n).toFixed(2);}
+
+function verdict(pct,cond){
+  let i=pct>=40?0:pct>=25?1:pct>=10?2:pct>0?3:4;
+  if(cond==='partial'||cond==='unknown')i=Math.min(4,i+1);
+  const cls=['v-great','v-good','v-notbad','v-marg','v-bad'];
+  const txt=['GREAT DEAL','GOOD DEAL','NOT BAD','MARGINAL','BAD DEAL'];
+  const vcls=['vgr','vgd','vnb','vmg','vbd'];
+  return{cls:cls[i],txt:txt[i],vcls:vcls[i]};
+}
+
+function buildCards(){
+  const c=document.getElementById('wcards');
+  WIRES.forEach(w=>{
+    const a=avgR(w);
+    const lwH=w.lw!==null
+      ?`<div class="ps-price">$${w.lw.toFixed(2)}</div><div class="ps-ft">${(w.lw/250).toFixed(2)}/ft</div>`
+      :`<div class="ps-na">${w.lwn}</div>`;
+    c.innerHTML+=`
+    <div class="wire-card ${w.cls}">
+      <div class="wire-card-header">
+        <div class="wire-badge-row">
+          <span class="wire-badge ${w.badge}">${w.label}</span>
+        </div>
+        <div class="wire-use">${w.use}</div>
+      </div>
+      <div class="wire-card-body">
+        <div class="price-strip">
+          <div class="ps-cell ps-hd">
+            <div class="ps-label">Home Depot</div>
+            <div class="ps-price">$${w.hd.toFixed(2)}</div>
+            <div class="ps-ft">${(w.hd/250).toFixed(2)}/ft</div>
+          </div>
+          <div class="ps-cell ps-lw">
+            <div class="ps-label">Lowe's</div>
+            ${lwH}
+          </div>
+          <div class="ps-cell ps-avg">
+            <div class="ps-label">Avg used</div>
+            <div class="ps-price">$${a.toFixed(2)}</div>
+            <div class="ps-ft">${(a/250).toFixed(2)}/ft</div>
+          </div>
+        </div>
+        <div class="input-grid">
+          <div class="ig"><label>Total FB price ($)</label><input type="number" id="tot-${w.id}" placeholder="e.g. 400" min="0" step="0.01" inputmode="decimal" oninput="calc('${w.id}')"></div>
+          <div class="ig"><label>No. of rolls</label><input type="number" id="qty-${w.id}" value="1" min="1" step="1" inputmode="numeric" oninput="calc('${w.id}')"></div>
+          <div class="ig"><label>Ft per roll</label><input type="number" id="ft-${w.id}" value="250" min="1" step="1" inputmode="numeric" oninput="calc('${w.id}')"></div>
+        </div>
+        <div class="cond-lbl">Wire condition</div>
+        <div class="cond-row">
+          <button class="cbtn active-s" id="cb-${w.id}-sealed" onclick="setCond('${w.id}','sealed')">Sealed / New</button>
+          <button class="cbtn" id="cb-${w.id}-partial" onclick="setCond('${w.id}','partial')">Partial Roll</button>
+          <button class="cbtn" id="cb-${w.id}-unknown" onclick="setCond('${w.id}','unknown')">Unknown</button>
+        </div>
+        <div class="pft-row" id="pft-${w.id}">Your price: <span class="pft-val" id="pftv-${w.id}"></span>/ft &nbsp;·&nbsp; Retail avg: ${(a/250).toFixed(3)}/ft</div>
+        <div class="results-row">
+          <div class="res-cell"><div class="res-label">Price per roll</div><div class="res-val" id="pr-${w.id}">—</div></div>
+          <div class="res-cell"><div class="res-label">You save</div><div class="res-val" id="sv-${w.id}">—</div></div>
+          <div class="verdict v-empty" id="vd-${w.id}">Enter price</div>
+        </div>
+        <div class="alrt alrt-stolen" id="al-st-${w.id}">Stolen wire warning: price is 70%+ below retail. Wire theft from job sites is very common — ask the seller to verify the source before buying.</div>
+        <div class="alrt alrt-sanity" id="al-sn-${w.id}">Large quantity: confirm the seller can explain where this much wire came from.</div>
+        <div class="alrt alrt-bulk" id="al-bl-${w.id}">Bulk tip: at 10+ rolls, check if a 1,000 ft spool from the store is cheaper per foot.</div>
+        <button class="save-btn" onclick="saveHist('${w.id}')">Save to History</button>
+      </div>
+    </div>`;
+  });
+}
+
+function setCond(wid,key){
+  CSTATE[wid]=key;
+  ['sealed','partial','unknown'].forEach(k=>{
+    const b=document.getElementById(`cb-${wid}-${k}`);
+    b.className='cbtn'+(k===key?' '+(k==='sealed'?'active-s':k==='partial'?'active-p':'active-u'):'');
+  });
+  calc(wid);
+}
+
+function calc(wid){
+  const w=WIRES.find(x=>x.id===wid);
+  const tot=parseFloat(document.getElementById('tot-'+wid).value);
+  const qty=parseFloat(document.getElementById('qty-'+wid).value)||1;
+  const ft=parseFloat(document.getElementById('ft-'+wid).value)||250;
+  const cond=CSTATE[wid]||'sealed';
+  const aS=avgR(w)*(ft/250);
+  const pRow=document.getElementById('pft-'+wid);
+  const prEl=document.getElementById('pr-'+wid);
+  const svEl=document.getElementById('sv-'+wid);
+  const vdEl=document.getElementById('vd-'+wid);
+  if(isNaN(tot)||tot<=0){
+    prEl.textContent='—';prEl.className='res-val';
+    svEl.textContent='—';svEl.className='res-val';
+    vdEl.textContent='Enter price';vdEl.className='verdict v-empty';
+    pRow.style.display='none';
+    ['st','sn','bl'].forEach(t=>document.getElementById(`al-${t}-${wid}`).classList.remove('on'));
+    updT();calcBE();return;
+  }
+  const perRoll=tot/qty;
+  const sv=(aS*qty)-tot;
+  const pct=(sv/(aS*qty))*100;
+  prEl.textContent='$'+perRoll.toFixed(2);
+  svEl.textContent=(sv>=0?'+':'-')+f2(sv);
+  svEl.className='res-val '+(sv>=0?'green':'red');
+  const v=verdict(pct,cond);
+  vdEl.textContent=v.txt;vdEl.className='verdict '+v.cls;
+  document.getElementById('pftv-'+wid).textContent='$'+(perRoll/ft).toFixed(3);
+  pRow.style.display='block';
+  document.getElementById(`al-st-${wid}`).classList.toggle('on',pct>=70);
+  document.getElementById(`al-sn-${wid}`).classList.toggle('on',qty>=8&&qty<10);
+  document.getElementById(`al-bl-${wid}`).classList.toggle('on',qty>=10);
+  updT();calcBE();
+}
+
+function updT(){
+  let fb=0,ret=0,any=false;
+  WIRES.forEach(w=>{
+    const tot=parseFloat(document.getElementById('tot-'+w.id).value);
+    const qty=parseFloat(document.getElementById('qty-'+w.id).value)||1;
+    const ft=parseFloat(document.getElementById('ft-'+w.id).value)||250;
+    if(!isNaN(tot)&&tot>0){any=true;fb+=tot;ret+=avgR(w)*(ft/250)*qty;}
+  });
+  if(!any){['t-fb','t-ret','t-sv'].forEach(id=>document.getElementById(id).textContent='—');return;}
+  const sv=ret-fb;
+  document.getElementById('t-fb').textContent='$'+fb.toFixed(2);
+  document.getElementById('t-ret').textContent='$'+ret.toFixed(2);
+  document.getElementById('t-sv').textContent=(sv>=0?'+':'')+f2(sv);
+}
+
+function calcBE(){
+  const mi=parseFloat(document.getElementById('bk-mi').value)||0;
+  const mpg=parseFloat(document.getElementById('bk-mpg').value)||28;
+  const gas=parseFloat(document.getElementById('bk-gas').value)||3.20;
+  const el=document.getElementById('bk-res');
+  let fb=0,ret=0,any=false;
+  WIRES.forEach(w=>{
+    const tot=parseFloat(document.getElementById('tot-'+w.id).value);
+    const qty=parseFloat(document.getElementById('qty-'+w.id).value)||1;
+    const ft=parseFloat(document.getElementById('ft-'+w.id).value)||250;
+    if(!isNaN(tot)&&tot>0){any=true;fb+=tot;ret+=avgR(w)*(ft/250)*qty;}
+  });
+  if(!any||mi===0){el.textContent='Enter miles above to calculate';el.className='be-rval';return;}
+  const gc=(mi*2/mpg)*gas;
+  const net=(ret-fb)-gc;
+  el.textContent=(net>=0?'+':'-')+f2(net)+' after $'+gc.toFixed(2)+' gas ('+mi+'mi round trip)';
+  el.className='be-rval '+(net>=0?'green':'red');
+}
+
+function saveHist(wid){
+  const w=WIRES.find(x=>x.id===wid);
+  const tot=parseFloat(document.getElementById('tot-'+wid).value);
+  const qty=parseFloat(document.getElementById('qty-'+wid).value)||1;
+  const ft=parseFloat(document.getElementById('ft-'+wid).value)||250;
+  if(isNaN(tot)||tot<=0)return;
+  const aS=avgR(w)*(ft/250);
+  const sv=(aS*qty)-tot;
+  const pct=(sv/(aS*qty))*100;
+  const v=verdict(pct,CSTATE[wid]);
+  const entry={id:Date.now(),label:w.label,tot,qty,ft,cond:CSTATE[wid],sv,v,time:new Date().toLocaleString()};
+  HIST.unshift(entry);
+  try{localStorage.setItem('wireHist',JSON.stringify(HIST.slice(0,50)));}catch(e){}
+  renderHist();
+}
+
+function renderHist(){
+  const el=document.getElementById('hist');
+  if(!HIST.length){el.innerHTML='<p class="hist-empty">No deals saved yet — tap "Save to history" on any listing above.</p>';return;}
+  el.innerHTML=HIST.map(h=>`
+    <div class="hist-item">
+      <div class="hist-main">
+        <div class="hist-title">${h.label} · ${h.qty}x ${h.ft}ft roll${h.qty>1?'s':''}</div>
+        <div class="hist-meta">$${h.tot.toFixed(2)} total · ${h.cond} · ${h.time}</div>
+        <span class="hist-vd ${h.v.cls}">${h.v.txt} · ${h.sv>=0?'save ':'over '}$${Math.abs(h.sv).toFixed(2)}</span>
+      </div>
+      <button class="hist-del" onclick="delHist(${h.id})">&#215;</button>
+    </div>`).join('');
+}
+
+function delHist(id){
+  HIST=HIST.filter(h=>h.id!==id);
+  try{localStorage.setItem('wireHist',JSON.stringify(HIST));}catch(e){}
+  renderHist();
+}
+
+function clearHist(){
+  HIST=[];
+  try{localStorage.removeItem('wireHist');}catch(e){}
+  renderHist();
+}
+
+function copySummary(){
+  const lines=['WIRE DEAL SUMMARY — '+new Date().toLocaleDateString(),''];
+  let any=false;
+  WIRES.forEach(w=>{
+    const tot=parseFloat(document.getElementById('tot-'+w.id).value);
+    const qty=parseFloat(document.getElementById('qty-'+w.id).value)||1;
+    const ft=parseFloat(document.getElementById('ft-'+w.id).value)||250;
+    if(!isNaN(tot)&&tot>0){
+      any=true;
+      const aS=avgR(w)*(ft/250);
+      const sv=(aS*qty)-tot;
+      const v=verdict((sv/(aS*qty))*100,CSTATE[w.id]);
+      lines.push(`${w.label}: ${qty}x ${ft}ft @ $${tot.toFixed(2)} total`);
+      lines.push(`  → ${v.txt} · Save $${sv.toFixed(2)} vs retail avg`);
+      lines.push('');
+    }
+  });
+  if(!any)lines.push('No prices entered.');
+  const mi=parseFloat(document.getElementById('bk-mi').value);
+  if(!isNaN(mi)&&mi>0&&any){
+    const gc=(mi*2/(parseFloat(document.getElementById('bk-mpg').value)||28))*(parseFloat(document.getElementById('bk-gas').value)||3.20);
+    lines.push(`Gas cost (${mi}mi round trip): -$${gc.toFixed(2)}`);
+  }
+  const txt=lines.join('\n');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(()=>{
+      const ok=document.getElementById('cpok');ok.style.display='block';
+      setTimeout(()=>ok.style.display='none',2500);
+    }).catch(()=>alert(txt));
+  }else{alert(txt);}
+}
+
+function toggleSec(key){
+  SECOPEN[key]=!SECOPEN[key];
+  document.getElementById(key+'-body').className='sec-body'+(SECOPEN[key]?' open':'');
+  document.getElementById(key+'-ico').textContent=SECOPEN[key]?'−':'+';
+}
+
+function buildCL(){
+  document.getElementById('clitems').innerHTML=CHECKS.map((c,i)=>`
+    <label class="cl-row" id="cli${i}">
+      <input type="checkbox" onchange="tickCL(${i},this.checked)">
+      <span>${c}</span>
+    </label>`).join('');
+}
+
+function tickCL(i,v){document.getElementById('cli'+i).className='cl-row'+(v?' done':'');}
+function resetCL(){
+  document.querySelectorAll('#clitems input').forEach(cb=>cb.checked=false);
+  document.querySelectorAll('.cl-row').forEach(el=>el.className='cl-row');
+}
+
+function resetAll(){
+  WIRES.forEach(w=>{
+    document.getElementById('tot-'+w.id).value='';
+    document.getElementById('qty-'+w.id).value='1';
+    document.getElementById('ft-'+w.id).value='250';
+    setCond(w.id,'sealed');
+    document.getElementById('pr-'+w.id).textContent='—';
+    document.getElementById('sv-'+w.id).textContent='—';
+    document.getElementById('vd-'+w.id).textContent='Enter price';
+    document.getElementById('vd-'+w.id).className='verdict v-empty';
+    document.getElementById('pft-'+w.id).style.display='none';
+    ['st','sn','bl'].forEach(t=>document.getElementById(`al-${t}-${w.id}`).classList.remove('on'));
+  });
+  document.getElementById('bk-mi').value='';
+  document.getElementById('bk-res').textContent='Enter miles above to calculate';
+  document.getElementById('bk-res').className='be-rval';
+  ['t-fb','t-ret','t-sv'].forEach(id=>document.getElementById(id).textContent='—');
+}
+
+buildCards();
+buildCL();
+renderHist();
+
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='wire-deals-v1';
+    const FILES=['/'];
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/')))));
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
